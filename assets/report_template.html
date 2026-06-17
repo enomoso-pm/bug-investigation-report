@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>[TICKET-ID] 不具合調査・対応方針報告書</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #2a2a2a;
+    min-height: 100vh;
+    padding: 20px 0;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .slides-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: white;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: #1A2538;
+    border: 1px solid #D0D0D0;
+  }
+
+  /* === Cover slide === */
+  .slide-cover {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+  }
+  .cover-top {
+    flex: 1;
+    padding: 100px 70px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #fff;
+    position: relative;
+  }
+  .cover-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 100%;
+    background: #2563EB;
+  }
+  .cover-top .category {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: #2563EB;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .cover-top h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 46px;
+    font-weight: 600;
+    color: #0F172A;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    margin-bottom: 24px;
+  }
+  .cover-top .subtitle {
+    font-size: 16px;
+    color: #555;
+    line-height: 1.9;
+    max-width: 820px;
+  }
+  .cover-bottom {
+    padding: 28px 70px;
+    background: #F5F5F4;
+    border-top: 1px solid #D0D0D0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #555;
+  }
+  .cover-bottom .date { font-weight: 500; letter-spacing: 0.08em; }
+  .cover-bottom .org { font-weight: 500; letter-spacing: 0.05em; }
+
+  /* === Content slide === */
+  .slide-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+  }
+  .page-header {
+    padding: 22px 40px 14px;
+    border-bottom: 1px solid #D0D0D0;
+    background: #fff;
+  }
+  .page-header .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .page-header .item-id {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: #2563EB;
+    font-weight: 600;
+  }
+  .page-header .priority {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    padding: 4px 14px;
+    border: 1px solid #2563EB;
+    color: #2563EB;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+  .page-header .action-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #0F172A;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+  }
+  .page-header .action-title .em { color: #2563EB; }
+  .page-header .lead-in {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #555;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+  }
+  .page-body {
+    flex: 1;
+    padding: 16px 40px 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .section-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: #2563EB;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #0F172A;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #2563EB;
+  }
+  .content-block { margin-bottom: 14px; }
+  .block-heading {
+    font-weight: 600;
+    font-size: 13px;
+    color: #2563EB;
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .block-body {
+    font-size: 12px;
+    line-height: 1.85;
+    color: #1A2538;
+    letter-spacing: 0.01em;
+  }
+  .block-body ul { list-style: none; padding-left: 0; }
+  .block-body li {
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 2px;
+  }
+  .block-body li::before {
+    content: '―';
+    position: absolute;
+    left: 0;
+    color: #2563EB;
+    font-weight: 400;
+  }
+  .accent-warn { color: #D97706; font-weight: 500; }
+  .accent-em { color: #2563EB; font-weight: 500; }
+  .accent-red { color: #DC2626; font-weight: 500; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    flex: 1;
+  }
+  .takeaway {
+    margin-top: 12px;
+    padding: 14px 20px;
+    background: #EFF6FF;
+    border-left: 4px solid #2563EB;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .takeaway .label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: #2563EB;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .takeaway .text {
+    font-size: 13px;
+    color: #0F172A;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+  .diagram {
+    border: 1px solid #D0D0D0;
+    padding: 18px 20px;
+    background: #FAFAFA;
+    margin: 8px 0;
+  }
+  .diagram-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: #2563EB;
+    letter-spacing: 0.2em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .svg-diagram { width: 100%; height: auto; display: block; }
+  .page-footer {
+    padding: 14px 40px;
+    border-top: 1px solid #D0D0D0;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: #999;
+    letter-spacing: 0.1em;
+  }
+  .page-footer .left { font-weight: 500; }
+  .page-footer .right { font-weight: 600; color: #555; }
+
+  /* === info-table === */
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .info-table th {
+    background: #F5F5F4;
+    color: #0F172A;
+    font-weight: 600;
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 2px solid #2563EB;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .info-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #E5E5E5;
+    line-height: 1.65;
+    vertical-align: top;
+  }
+  .info-table tr:last-child td { border-bottom: none; }
+  .info-table .row-label {
+    font-weight: 600;
+    color: #2563EB;
+    width: 180px;
+  }
+
+  /* === code block inline === */
+  .code-inline {
+    font-family: 'Menlo', 'Consolas', monospace;
+    font-size: 10.5px;
+    line-height: 1.55;
+    background: #0F172A;
+    color: #E5E7EB;
+    padding: 10px 14px;
+    border-radius: 3px;
+    white-space: pre;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .code-inline .kw { color: #93C5FD; }
+  .code-inline .str { color: #FCA5A5; }
+  .code-inline .cm { color: #9CA3AF; font-style: italic; }
+  .code-inline .em { color: #FDE68A; font-weight: 600; }
+
+  /* === compact === */
+  .compact-light .page-body { padding: 12px 40px 10px; }
+  .compact-light .content-block { margin-bottom: 10px; }
+  .compact-light .info-table td { padding: 6px 12px; line-height: 1.55; }
+  .compact-light .info-table th { padding: 6px 12px; }
+  .compact-medium .page-body { padding: 10px 40px 8px; }
+  .compact-medium .content-block { margin-bottom: 8px; }
+  .compact-medium .info-table td { padding: 5px 11px; line-height: 1.5; }
+  .compact-medium .info-table th { padding: 5px 11px; }
+  .compact-medium .section-title { margin-bottom: 10px; padding-bottom: 6px; }
+  .compact-medium .section-label { margin-bottom: 8px; }
+</style>
+</head>
+<!--
+====================================================================
+HTML REPORT TEMPLATE — BUG INVESTIGATION & ROOT CAUSE ANALYSIS
+
+This template demonstrates a 15-page structure for a customer-facing
+bug investigation report. The example domain is a check-in/check-out
+race condition (an instructive worked example).
+
+To use this template:
+1. Replace all [PLACEHOLDER] markers with your specific values
+   - [PROJECT NAME], [TICKET-ID], [YYYY.MM.DD]
+   - [作成会社名], [クライアント名], [技術パートナー名]
+   - [技術パートナー担当者], etc.
+2. Adapt the example content (CSV エクスポート / 非同期ジョブ) to your bug
+3. Replace SVG sequence diagrams with bug-specific flows
+4. Adjust page count as needed (typical: 13-15 pages)
+
+CSS and layout structure should be preserved.
+
+For detailed filling instructions, see references/template_guide.md
+in the bug-investigation-report skill.
+====================================================================
+-->
+<body>
+<div class="slides-container">
+
+<!-- ============================================================
+     Slide 1: Cover
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-cover">
+    <div class="cover-top">
+      <div class="cover-category">[PROJECT NAME] — DEFECT INVESTIGATION REPORT</div>
+      <div class="cover-title">不具合 #[TICKET-ID]<br>調査・対応方針報告書</div>
+      <div class="cover-subtitle">CSV エクスポート機能におけるデータ欠損の原因特定と<br>修正方針の整理、ならびに想定確認事項の事前回答</div>
+    </div>
+    <div class="cover-bottom">
+      <div class="cover-meta">
+        <div>DATE</div>
+        <div>[YYYY.MM.DD]</div>
+      </div>
+      <div class="cover-meta">
+        <div>AUTHOR</div>
+        <div>[作成会社名]</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 2: エグゼクティブサマリー
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.01 — エグゼクティブサマリー</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">CSV エクスポート機能が <span class="em">1,000 件で打ち切られていた</span> 不具合に対し、ストリーミング処理への切替と非同期ジョブ化により恒久対処いたします</div>
+      <div class="lead-in">本資料は、本件の事象・原因・対応方針・想定確認事項を 1 つにまとめたものでございます。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="section-label">01 WHAT &amp; WHY</div>
+          <div class="section-title">何が起きているか / なぜ起きるか</div>
+          <div class="content-block">
+            <div class="block-heading">事象</div>
+            <div class="block-body">
+              1,000 件を超えるデータを対象に CSV エクスポートを実行した場合、ダウンロードされる CSV ファイルが <span class="accent-em">先頭 1,000 件のみで打ち切られ</span>、エラー表示もなく欠損データのまま完了いたします。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">原因</div>
+            <div class="block-body">
+              エクスポート処理が、ページネーション用に上限が設定されたデータ取得関数を内部で呼び出しているため、件数によらず先頭 1,000 件で打ち切られております。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">対応</div>
+            <div class="block-body">
+              データ取得をカーソルベースの逐次取得に切り替え、エクスポート処理を <span class="accent-em">非同期ジョブ + オブジェクトストレージ + ポーリング</span> の構成へ移行いたします。
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">02 SCOPE &amp; OUTLOOK</div>
+          <div class="section-title">影響範囲 / 長期的な見通し</div>
+          <div class="content-block">
+            <div class="block-heading">影響範囲</div>
+            <div class="block-body">
+              1,000 件超のテーブルを CSV 出力したケースに限定されます。ダウンロード済みファイルそのものはサーバ側に影響を残さず、データ破損や課金・在庫データへの直接影響はございません。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">修正範囲</div>
+            <div class="block-body">
+              サーバ側のエクスポート API およびジョブ実行基盤の改修となります。フロントエンドはポーリング処理の追加が必要ですが、既存の操作フローへの影響は最小限です。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">中長期改善</div>
+            <div class="block-body">
+              本修正をきっかけに、すべての一括処理 API を非同期ジョブ基盤へ統一する標準化を将来案として別途ご提案いたします（本件修正とは独立）。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <div class="label">CONCLUSION</div>
+        <div class="text">原因はデータ取得関数の上限設定の意図せぬ波及。非同期ジョブ化で大量データに対応できる構造へ恒久改善いたします。データ破損や課金不正のリスクは現状から存在せず、本修正で大量データの正確な取得が可能となります。</div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.2</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 3: 不具合の概要と再現手順
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.02 — 不具合の概要と再現手順</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">大量データを対象とした CSV エクスポート時に、<span class="em">先頭 1,000 件で打ち切られた</span> 不完全な CSV ファイルが生成される事象</div>
+      <div class="lead-in">本不具合の発生条件と再現手順、影響度を整理いたしました。</div>
+    </div>
+
+    <div class="page-body">
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <td class="row-label">発生事象</td>
+            <td>1,000 件を超えるデータを含むテーブルを CSV エクスポートした際、生成される CSV ファイルが先頭 1,000 件で打ち切られ、エラー表示もないため利用者が気付かないまま不完全なデータで業務が進行する場合がございます。</td>
+          </tr>
+          <tr>
+            <td class="row-label">前提条件</td>
+            <td>
+              <strong>(1)</strong> 対象テーブルに 1,000 件以上のレコードが存在<br>
+              <strong>(2)</strong> 管理画面の「CSV エクスポート」ボタンから実行<br>
+              <strong>(3)</strong> 認証済みユーザーが操作
+            </td>
+          </tr>
+          <tr>
+            <td class="row-label">発生手順</td>
+            <td>管理画面 → 対象テーブル選択 → 「CSV エクスポート」クリック → 生成された CSV をダウンロード → ファイルを開くと先頭 1,000 件のみ</td>
+          </tr>
+          <tr>
+            <td class="row-label">期待結果</td>
+            <td>テーブルに含まれる全件が CSV として出力されること</td>
+          </tr>
+          <tr>
+            <td class="row-label">再現確率</td>
+            <td>10/10（条件さえ揃えば 100% 再現）</td>
+          </tr>
+          <tr>
+            <td class="row-label">影響度</td>
+            <td>B（業務上の意思決定がデータに依存する場合、利用者が気付かず不完全データで判断するリスク）</td>
+          </tr>
+          <tr>
+            <td class="row-label">不具合ランク</td>
+            <td>B（データ表示の正確性に関わる問題、業務影響あり、ただし回避策あり）</td>
+          </tr>
+          <tr>
+            <td class="row-label">復帰操作</td>
+            <td>該当なし（再エクスポートしても同じ結果。修正適用まで管理 API での直接取得が回避策）</td>
+          </tr>
+          <tr>
+            <td class="row-label">確認バージョン</td>
+            <td>[管理ツール バージョン]</td>
+          </tr>
+          <tr>
+            <td class="row-label">新規 or 既存</td>
+            <td>既存（ページネーション上限導入時から潜在）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.3</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 4: 影響範囲と深刻度
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.03 — 影響範囲と深刻度</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">影響を受けるのは <span class="em">1,000 件超のテーブルをエクスポートしたケース</span>。データ破損・課金・在庫への直接影響はございません</div>
+      <div class="lead-in">発生条件・非発生条件を整理し、業務影響とユーザー数の見立てを記載いたします。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="section-label">01 OCCURRENCE</div>
+          <div class="section-title">発生条件</div>
+          <div class="content-block">
+            <div class="block-heading">発生する条件</div>
+            <div class="block-body">
+              <ul>
+                <li>対象テーブルに <span class="accent-em">1,000 件以上のレコード</span> が存在</li>
+                <li>管理画面の <span class="accent-em">CSV エクスポート機能</span> を使用</li>
+                <li>大量データを業務に活用しているユーザー</li>
+              </ul>
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">発生しない条件</div>
+            <div class="block-body">
+              <ul>
+                <li>1,000 件未満のテーブル（全件出力される）</li>
+                <li>画面上での閲覧・フィルタリング機能</li>
+                <li>API 経由での個別レコード取得</li>
+                <li>定期バッチでのデータ連携</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">02 RISK ASSESSMENT</div>
+          <div class="section-title">リスク評価</div>
+          <table class="info-table">
+            <tbody>
+              <tr>
+                <td class="row-label">ユーザー影響度</td>
+                <td>B（業務影響あり / 限定的）</td>
+              </tr>
+              <tr>
+                <td class="row-label">不具合ランク</td>
+                <td>B</td>
+              </tr>
+              <tr>
+                <td class="row-label">データ破損リスク</td>
+                <td>なし（読み取り処理のみ）</td>
+              </tr>
+              <tr>
+                <td class="row-label">課金・取引への影響</td>
+                <td>なし</td>
+              </tr>
+              <tr>
+                <td class="row-label">在庫・売上への影響</td>
+                <td>なし（データ表示の問題）</td>
+              </tr>
+              <tr>
+                <td class="row-label">回避策</td>
+                <td>暫定的に管理 API での直接取得が可能</td>
+              </tr>
+              <tr>
+                <td class="row-label">報告件数</td>
+                <td>2 件（同一機能から）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <div class="label">SUMMARY</div>
+        <div class="text">本不具合は限定された業務オペレーションのみが影響を受け、システム全体への波及や金銭的損害は発生いたしません。ただし、利用者がエラーに気付かない設計のため、業務判断に欠損データが使われるリスクがあり、優先度を上げて対処いたします。</div>
+    </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.4</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 5: 発生原因（コード該当箇所）
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.04 — 発生原因（コード該当箇所）</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">エクスポート関数が、ページネーション上限つきデータ取得関数を <span class="em">そのまま利用</span> しているため、件数によらず先頭 1,000 件で打ち切られております</div>
+      <div class="lead-in">エクスポート機能と汎用データ取得関数が同一のフェッチ実装を共有しているのが構造的な原因です。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="section-label">01 EXPORT SERVICE</div>
+          <div class="section-title">エクスポート処理側</div>
+          <div class="content-block">
+            <div class="block-heading">該当ファイル</div>
+            <div class="block-body">
+              <code>src/services/export_service.ts</code> の <code>generateCsvExport()</code>（[該当行範囲1]）
+            </div>
+          </div>
+          <div class="code-inline">
+const generateCsvExport = async (tableId) => {<br>
+&nbsp;&nbsp;<span style="color:#94a3b8;">// 全件取得を意図しているが…</span><br>
+&nbsp;&nbsp;const records = await fetchRecords(tableId);<br>
+&nbsp;&nbsp;return convertToCsv(records);<br>
+};
+          </div>
+          <div class="content-block">
+            <div class="block-heading">問題点</div>
+            <div class="block-body">
+              <code>fetchRecords()</code> は全件を返すように見えますが、内部実装上は先頭 1,000 件で打ち切られており、呼び出し側でその制約を意識できません。
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">02 DATA FETCH LAYER</div>
+          <div class="section-title">データ取得関数側</div>
+          <div class="content-block">
+            <div class="block-heading">該当ファイル</div>
+            <div class="block-body">
+              <code>src/repositories/record_repository.ts</code> の <code>fetchRecords()</code>（[該当行範囲2]）
+            </div>
+          </div>
+          <div class="code-inline">
+const fetchRecords = async (tableId) => {<br>
+&nbsp;&nbsp;<span style="color:#fbbf24;">// 3ヶ月前に追加された上限</span><br>
+&nbsp;&nbsp;return db.query(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;'SELECT * FROM records WHERE table_id = ?<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LIMIT 1000', [tableId]<br>
+&nbsp;&nbsp;);<br>
+};
+          </div>
+          <div class="content-block">
+            <div class="block-heading">問題点</div>
+            <div class="block-body">
+              ページネーション機能追加時に <span class="accent-em">LIMIT 1,000 がハードコードされた</span>ものの、関数名・シグネチャがそのままのため、エクスポート側は変更に気付けず影響を受けています。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <div class="label">ROOT CAUSE</div>
+        <div class="text">「汎用関数の意図せぬ仕様変更が、本来全件取得を必要とする呼び出し元に波及した」というのが構造的な根本原因です。エクスポート機能だけ別経路でデータを取得するか、全件取得用の専用 API を分離する必要がございます。</div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.5</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 6: AsIs シーケンス図
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.05 — 現状の処理（AsIs）</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">CSV エクスポートは <span class="em">同期処理 + 上限つきデータ取得</span> のため、件数によらず先頭 1,000 件のみで打ち切られます</div>
+      <div class="lead-in">エクスポート時、サーバは内部で上限つきデータ取得を呼び出し、件数チェックや警告を行わずに CSV を生成しております。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="diagram" style="flex: 1; padding: 14px 18px; margin: 0;">
+        <div class="diagram-title">CURRENT SEQUENCE — SILENT DATA TRUNCATION</div>
+        <svg class="svg-diagram" viewBox="0 0 1200 470" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1A2538"/>
+            </marker>
+            <marker id="ar-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/>
+            </marker>
+            <marker id="ar-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#DC2626"/>
+            </marker>
+            <marker id="ar-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M10,0 L0,5 L10,10 z" fill="#1A2538"/>
+            </marker>
+          </defs>
+
+          <!-- Actor boxes -->
+          <rect x="80" y="8" width="140" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="150" y="31" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="600" fill="#0F172A">ユーザー</text>
+          <rect x="380" y="8" width="140" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="450" y="31" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="600" fill="#0F172A">フロントエンド</text>
+          <rect x="680" y="8" width="140" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="750" y="31" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="600" fill="#0F172A">バックエンド</text>
+          <rect x="980" y="8" width="140" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="1050" y="31" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="14" font-weight="600" fill="#0F172A">データベース</text>
+
+          <!-- Lifelines -->
+          <line x1="150" y1="42" x2="150" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="450" y1="42" x2="450" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="750" y1="42" x2="750" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="1050" y1="42" x2="1050" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <text x="25" y="56" font-family="Inter, sans-serif" font-size="9" fill="#999" letter-spacing="0.1em">TIME ↓</text>
+
+          <!-- Event 1: Click export -->
+          <line x1="160" y1="82" x2="440" y2="82" stroke="#2563EB" stroke-width="1.5" marker-end="url(#ar-blue)"/>
+          <text x="300" y="76" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#2563EB" font-weight="500">エクスポートボタンをクリック</text>
+
+          <!-- Event 2: API call -->
+          <line x1="460" y1="115" x2="740" y2="115" stroke="#2563EB" stroke-width="1.5" marker-end="url(#ar-blue)"/>
+          <text x="600" y="109" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#2563EB" font-weight="500">GET /api/export/csv?table=X</text>
+
+          <!-- Problem area -->
+          <rect x="600" y="138" width="560" height="120" fill="#FEF2F2" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,3" rx="3"/>
+          <text x="620" y="156" font-family="Noto Sans JP" font-size="10" font-weight="700" fill="#DC2626" letter-spacing="0.05em">⚠ 内部実装に上限制約が存在（呼び出し側は認識できず）</text>
+
+          <!-- Internal call -->
+          <text x="690" y="178" font-family="Noto Sans JP" font-size="10" fill="#1A2538">fetchRecords() を内部呼び出し</text>
+          <line x1="760" y1="190" x2="1040" y2="190" stroke="#DC2626" stroke-width="1.5" marker-end="url(#ar-red)"/>
+          <text x="900" y="184" text-anchor="middle" font-family="Noto Sans JP" font-size="11" font-weight="600" fill="#DC2626">SELECT ... LIMIT 1000</text>
+
+          <!-- DB response -->
+          <line x1="1040" y1="220" x2="760" y2="220" stroke="#1A2538" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#ar-back)"/>
+          <text x="900" y="214" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#1A2538">1,000 件のレコードを返却</text>
+
+          <text x="690" y="246" font-family="Noto Sans JP" font-size="10" fill="#1A2538">→ CSV へ変換（件数チェックなし）</text>
+
+          <!-- CSV response -->
+          <line x1="740" y1="278" x2="460" y2="278" stroke="#1A2538" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#ar-back)"/>
+          <text x="600" y="272" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#1A2538">200 OK + CSV ファイル（不完全）</text>
+
+          <!-- Download to user -->
+          <line x1="440" y1="312" x2="160" y2="312" stroke="#1A2538" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#ar-back)"/>
+          <text x="300" y="306" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#1A2538">ダウンロード（先頭 1,000 件のみ）</text>
+
+          <!-- Server-side state box -->
+          <rect x="820" y="345" width="340" height="78" fill="#FEF2F2" stroke="#DC2626" stroke-width="1" rx="3"/>
+          <text x="990" y="360" text-anchor="middle" font-family="Noto Sans JP" font-size="10" font-weight="700" fill="#DC2626">実際のテーブル状態</text>
+          <text x="840" y="380" font-family="Noto Sans JP" font-size="10" fill="#1A2538">テーブル全体: 例 8,500 件</text>
+          <text x="840" y="398" font-family="Noto Sans JP" font-size="10" fill="#1A2538">CSV に含まれる件数: 1,000 件</text>
+          <text x="840" y="416" font-family="Noto Sans JP" font-size="10" font-weight="600" fill="#DC2626">欠損件数: 7,500 件（85%）</text>
+
+          <!-- Final outcome -->
+          <rect x="30" y="435" width="1140" height="30" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" rx="3"/>
+          <text x="50" y="455" font-family="Noto Sans JP" font-size="12" fill="#1A2538"><tspan font-weight="700" fill="#DC2626">★ サイレント欠損：</tspan> エラー表示なし／件数警告なし／ユーザーは欠損に気付けない</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.6</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 7: ToBe シーケンス図
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.06 — 修正後の処理（ToBe）</div>
+        <div class="priority">【 提案 】</div>
+      </div>
+      <div class="action-title">エクスポートを <span class="em">非同期ジョブ + カーソルベース取得 + オブジェクトストレージ</span> 構成へ移行し、件数によらず全件を確実に出力いたします</div>
+      <div class="lead-in">フロントエンドがジョブ ID で進捗をポーリングし、完了後にストレージから直接ダウンロードする構成へ変更いたします。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="diagram" style="flex: 1; padding: 14px 18px; margin: 0;">
+        <div class="diagram-title">PROPOSED SEQUENCE — ASYNC JOB WITH CURSOR-BASED ITERATION</div>
+        <svg class="svg-diagram" viewBox="0 0 1200 470" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar-dark2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#1A2538"/>
+            </marker>
+            <marker id="ar-blue2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#2563EB"/>
+            </marker>
+            <marker id="ar-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+            </marker>
+            <marker id="ar-back2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M10,0 L0,5 L10,10 z" fill="#1A2538"/>
+            </marker>
+          </defs>
+
+          <!-- Actor boxes -->
+          <rect x="30" y="8" width="110" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="85" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0F172A">ユーザー</text>
+          <rect x="240" y="8" width="120" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="300" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0F172A">フロントエンド</text>
+          <rect x="460" y="8" width="120" height="34" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+          <text x="520" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="700" fill="#059669">ジョブキュー</text>
+          <rect x="680" y="8" width="120" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="740" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0F172A">ワーカー</text>
+          <rect x="880" y="8" width="120" height="34" fill="#F5F5F4" stroke="#1A2538" stroke-width="1.2"/>
+          <text x="940" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="600" fill="#0F172A">データベース</text>
+          <rect x="1060" y="8" width="120" height="34" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+          <text x="1120" y="31" text-anchor="middle" font-family="Noto Sans JP" font-size="13" font-weight="700" fill="#059669">ストレージ</text>
+
+          <!-- Lifelines -->
+          <line x1="85" y1="42" x2="85" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="300" y1="42" x2="300" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="520" y1="42" x2="520" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="740" y1="42" x2="740" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="940" y1="42" x2="940" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="1120" y1="42" x2="1120" y2="460" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <text x="15" y="56" font-family="Inter, sans-serif" font-size="9" fill="#999" letter-spacing="0.1em">TIME ↓</text>
+
+          <!-- Event 1: Click -->
+          <line x1="95" y1="78" x2="290" y2="78" stroke="#2563EB" stroke-width="1.5" marker-end="url(#ar-blue2)"/>
+          <text x="195" y="72" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#2563EB" font-weight="500">エクスポート開始</text>
+
+          <!-- Event 2: enqueue job -->
+          <line x1="310" y1="105" x2="510" y2="105" stroke="#059669" stroke-width="1.5" marker-end="url(#ar-green)"/>
+          <text x="410" y="99" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#059669" font-weight="600">POST /jobs（エクスポート要求）</text>
+
+          <!-- Event 3: return job_id -->
+          <line x1="510" y1="128" x2="310" y2="128" stroke="#1A2538" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#ar-back2)"/>
+          <text x="410" y="122" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#1A2538">job_id 即時返却</text>
+
+          <!-- Worker picks up job -->
+          <line x1="530" y1="155" x2="730" y2="155" stroke="#059669" stroke-width="1.2" marker-end="url(#ar-green)"/>
+          <text x="630" y="149" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#059669">ジョブを取り出し</text>
+
+          <!-- Worker streams from DB -->
+          <rect x="700" y="170" width="280" height="62" fill="#ECFDF5" stroke="#059669" stroke-width="1" stroke-dasharray="3,3" rx="3"/>
+          <text x="720" y="186" font-family="Noto Sans JP" font-size="10" font-weight="700" fill="#059669">カーソルベースで全件取得</text>
+          <line x1="750" y1="200" x2="930" y2="200" stroke="#059669" stroke-width="1.5" marker-end="url(#ar-green)"/>
+          <text x="840" y="195" text-anchor="middle" font-family="Noto Sans JP" font-size="9" fill="#059669">cursor.next()×N 回</text>
+          <line x1="930" y1="218" x2="750" y2="218" stroke="#1A2538" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ar-back2)"/>
+          <text x="840" y="213" text-anchor="middle" font-family="Noto Sans JP" font-size="9" fill="#1A2538">バッチ単位で返却</text>
+
+          <!-- Worker uploads to storage -->
+          <line x1="750" y1="250" x2="1110" y2="250" stroke="#059669" stroke-width="1.5" marker-end="url(#ar-green)"/>
+          <text x="930" y="244" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#059669" font-weight="600">CSV ストリーミングアップロード</text>
+
+          <!-- Storage acks -->
+          <line x1="1110" y1="273" x2="750" y2="273" stroke="#1A2538" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#ar-back2)"/>
+          <text x="930" y="267" text-anchor="middle" font-family="Noto Sans JP" font-size="10" fill="#1A2538">アップロード完了 + 署名URL</text>
+
+          <!-- Polling -->
+          <rect x="100" y="290" width="450" height="50" fill="#F0F9FF" stroke="#2563EB" stroke-width="1" stroke-dasharray="3,3" rx="3"/>
+          <text x="120" y="306" font-family="Noto Sans JP" font-size="10" font-weight="700" fill="#2563EB">ポーリング（数秒間隔）</text>
+          <line x1="310" y1="320" x2="510" y2="320" stroke="#2563EB" stroke-width="1.2" marker-end="url(#ar-blue2)"/>
+          <text x="410" y="315" text-anchor="middle" font-family="Noto Sans JP" font-size="9" fill="#2563EB">GET /jobs/{job_id}</text>
+          <line x1="510" y1="334" x2="310" y2="334" stroke="#1A2538" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ar-back2)"/>
+          <text x="410" y="330" text-anchor="middle" font-family="Noto Sans JP" font-size="9" fill="#1A2538">status: in_progress / completed</text>
+
+          <!-- Download from storage -->
+          <line x1="95" y1="368" x2="1110" y2="368" stroke="#059669" stroke-width="1.5" marker-end="url(#ar-green)"/>
+          <text x="600" y="362" text-anchor="middle" font-family="Noto Sans JP" font-size="11" fill="#059669" font-weight="600">完了通知 → 署名 URL から直接ダウンロード（全件）</text>
+
+          <!-- Success outcome -->
+          <rect x="30" y="395" width="1140" height="60" fill="#ECFDF5" stroke="#059669" stroke-width="1.5" rx="3"/>
+          <text x="50" y="415" font-family="Noto Sans JP" font-size="12" fill="#1A2538"><tspan font-weight="700" fill="#059669">✓ 全件出力：</tspan> 件数によらず確実に全レコード出力 ／ サーバメモリ消費は一定 ／ 進捗が可視化される</text>
+          <text x="50" y="437" font-family="Noto Sans JP" font-size="10" fill="#0F172A">大量データでもサーバが耐えられる、ユーザーには進捗が見える、ファイル本体は CDN 経由で高速配信</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.7</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 8: 修正による副次的な恩恵
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.07 — 修正による副次的な恩恵</div>
+        <div class="priority">【 共有 】</div>
+      </div>
+      <div class="action-title">非同期ジョブ化により、本件不具合の解消に加えて <span class="em">サーバ耐性・運用品質・将来拡張性</span> も向上いたします</div>
+      <div class="lead-in">直接的な修正対象は CSV エクスポートですが、構成変更によって複数の副次的恩恵が得られます。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="section-label">01 RELIABILITY</div>
+          <div class="section-title">信頼性の向上</div>
+          <div class="content-block">
+            <div class="block-heading">サーバ耐性の改善</div>
+            <div class="block-body">
+              現状は同期処理のためテーブルサイズに比例してメモリ消費が増えるリスクがありましたが、カーソルベース取得とストリーミングアップロードによって <span class="accent-em">サーバ側のメモリ使用量が一定</span> になります。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">進捗の可視化</div>
+            <div class="block-body">
+              ポーリングにより進捗が取得できるため、長時間処理になっても <span class="accent-em">ユーザーが状況を把握</span> できます。ブラウザのリクエストタイムアウト（通常 60〜120 秒）に縛られない構成となります。
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">02 OPERATIONAL</div>
+          <div class="section-title">運用品質の向上</div>
+          <div class="content-block">
+            <div class="block-heading">監視性の向上</div>
+            <div class="block-body">
+              ジョブ実行履歴がデータベースに残るため、エクスポート利用状況の可視化や、失敗時の原因調査が容易になります。データ流出時の証跡としても活用可能です。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">将来の拡張性</div>
+            <div class="block-body">
+              同じジョブ基盤を用いて、PDF 生成・帳票出力・一括メール送信など <span class="accent-em">他の長時間処理を順次移行</span> できます。本修正は将来の標準パターンへの第一歩となります。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <div class="label">VALUE</div>
+        <div class="text">本修正は不具合の単純な対症療法ではなく、システム全体の <span style="font-weight: 600;">長時間処理に対する耐性とユーザー体験</span> を底上げいたします。今後の機能拡張時にも同パターンで横展開可能です。</div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.8</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 9: QA表 (1/2)
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page compact-medium">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.08 — 想定される確認事項とその回答（1/2）</div>
+        <div class="priority">【 QA 】</div>
+      </div>
+      <div class="action-title">本修正に関し、[クライアント名] 様より想定される確認事項について事前に回答いたします</div>
+      <div class="lead-in">10 項目の Q&amp;A を 2 ページに分けて整理いたしました（前半: Q1〜Q5）。</div>
+    </div>
+
+    <div class="page-body">
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 360px;">想定される確認事項</th>
+            <th>回答</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Q1</strong></td>
+            <td>これまでダウンロードした CSV が欠損していた可能性はありますか？</td>
+            <td>
+              1,000 件超のテーブルに対して実施されたエクスポートは欠損していた可能性が高いです。修正適用後に再エクスポートしていただくことで完全なデータが取得可能となります。過去の欠損 CSV 自体をシステム側で検知・通知する仕組みはございません。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q2</strong></td>
+            <td>エクスポートできるファイルサイズに上限はありますか？</td>
+            <td>
+              ストレージ側の制約として 1 ファイル <span class="accent-em">5 GB</span> が上限となります。これを超える場合は分割出力（年月別など）を提案させていただきます。通常の業務利用範囲では問題ないサイズと想定されます。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q3</strong></td>
+            <td>大量データのエクスポート中にブラウザを閉じても問題ありませんか？</td>
+            <td>
+              問題ございません。サーバ側でジョブが継続実行され、再度管理画面に戻った際にダウンロードリンクが表示されます。完了通知をメール等で受け取る拡張も将来案として検討可能です。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q4</strong></td>
+            <td>同時に複数のエクスポートを実行できますか？</td>
+            <td>
+              可能ですが、ユーザーあたり同時実行は <span class="accent-em">3 件まで</span> に制限する想定です（サーバリソース保護のため）。上限を超える場合はジョブがキューイングされ、順次実行されます。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q5</strong></td>
+            <td>エクスポート処理によって他のユーザーのレスポンスが遅くなりませんか？</td>
+            <td>
+              影響は軽微です。エクスポートはバックグラウンドワーカーで実行されるため、API サーバの応答性に直接影響を与えません。データベースには負荷がかかりますが、リードレプリカからの取得とすることで本番影響を抑えます。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.9</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 10: QA表 (2/2)
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page compact-medium">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.08 — 想定される確認事項とその回答（2/2）</div>
+        <div class="priority">【 QA 】</div>
+      </div>
+      <div class="action-title">10 項目の Q&amp;A の後半（Q6〜Q10）でございます</div>
+      <div class="lead-in">運用面・コスト面・データ保護観点での確認事項を整理いたしました。</div>
+    </div>
+
+    <div class="page-body">
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 360px;">想定される確認事項</th>
+            <th>回答</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Q6</strong></td>
+            <td>ストレージ上の CSV ファイルはいつまで保管されますか？</td>
+            <td>
+              生成から <span class="accent-em">7 日間</span> 保管後、自動削除いたします。ダウンロード期間として十分かつ、不要なストレージコスト・データ漏洩リスクを抑える設計です。期間は [クライアント名] 様の運用ポリシーに合わせて調整可能です。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q7</strong></td>
+            <td>ダウンロード URL を他者に共有された場合のセキュリティ対策は？</td>
+            <td>
+              ダウンロード URL は <span class="accent-em">署名つき URL（有効期限 1 時間）</span> で発行いたします。URL を取得した第三者であっても 1 時間経過後はアクセス不能となります。また URL にはランダムなトークンが含まれ推測は不可能です。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q8</strong></td>
+            <td>ジョブが失敗した場合、ユーザーはどう知ることができますか？</td>
+            <td>
+              管理画面のジョブ一覧に「失敗」ステータスとエラー概要が表示されます。サーバ側で詳細ログを記録し、運用チームへの自動通知も合わせて行います。リトライは管理画面から実行可能とする予定です。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q9</strong></td>
+            <td>既存の API クライアントへの後方互換性はありますか？</td>
+            <td>
+              既存の同期 API は <span class="accent-em">当面残置</span> し、非同期 API を並行提供いたします。旧 API には 1,000 件制限がある旨をレスポンスヘッダで明示します。半年後を目処に旧 API を deprecation 予定です。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Q10</strong></td>
+            <td>ストレージ・ジョブ基盤の追加コストはどの程度ですか？</td>
+            <td>
+              ストレージは月次でおおむね <span class="accent-em">数千円程度</span> を見込んでおります（保管 7 日 / 平均 100 MB × 月 500 件想定）。ジョブ基盤はマネージドサービス利用で月額数千円〜1 万円程度を見込みますが、本修正のスコープに含めず別途お見積もりいたします。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.10</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 11: 既存ユーザーへの影響
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.09 — 既存ユーザー / 既存運用への影響</div>
+        <div class="priority">【 報告 】</div>
+      </div>
+      <div class="action-title">既存ユーザーの作業フローへの影響は最小化されており、データ移行・サービス停止は <span class="em">不要</span> でございます</div>
+      <div class="lead-in">過去にダウンロードされた CSV の取り扱いと、本修正リリース時の影響を整理いたします。</div>
+    </div>
+
+    <div class="page-body">
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <td class="row-label">データ移行</td>
+            <td>不要。本修正は処理経路の変更のみで、既存データの構造には影響いたしません。</td>
+          </tr>
+          <tr>
+            <td class="row-label">サービス停止</td>
+            <td>不要。新エンドポイントを追加する形式のため、既存機能を稼働させたままリリース可能です。</td>
+          </tr>
+          <tr>
+            <td class="row-label">バックエンド API 変更</td>
+            <td>新規エンドポイント <code>POST /jobs</code> および <code>GET /jobs/{id}</code> を追加。既存の <code>GET /api/export/csv</code> は維持しつつ deprecation 予告ヘッダを返却。</td>
+          </tr>
+          <tr>
+            <td class="row-label">画面 UI 変更</td>
+            <td>「エクスポート」ボタン押下後の挙動が「即ダウンロード」から「ジョブ一覧に追加 → 完了後ダウンロード可」に変更。利用者向けに UI ガイダンスを追加いたします。</td>
+          </tr>
+          <tr>
+            <td class="row-label">過去 CSV の取り扱い</td>
+            <td>既にダウンロード済みの欠損 CSV は <span class="accent-em">システム側で検知・通知不可</span> です。1,000 件超のテーブルを過去にエクスポートしている可能性があるユーザーに対しては、再エクスポートのご案内を運用側からお願いしたく存じます。</td>
+          </tr>
+          <tr>
+            <td class="row-label">バージョン要件</td>
+            <td>管理ツールのバージョンを [対応バージョン] 以降に更新いただく必要があります。旧バージョンでは引き続き 1,000 件制限が発生します。</td>
+          </tr>
+          <tr>
+            <td class="row-label">既存ユーザーの再対応</td>
+            <td>はい、自然に正常化いたします。本修正適用後は新規エクスポートが全件で出力されます。既存の欠損 CSV は再エクスポートで完全なデータに置き換え可能です。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.11</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 12: 中長期的な構造改善提案
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.10 — 中長期的な構造改善提案（将来案）</div>
+        <div class="priority">【 提案 】</div>
+      </div>
+      <div class="action-title">本修正と独立した提案として、<span class="em">全ての一括処理 API を非同期ジョブ基盤に統一</span> する標準化をご検討いただきたく存じます</div>
+      <div class="lead-in">本不具合は氷山の一角の可能性があり、長期的には類似パターンを構造的に防ぐアーキテクチャをご提案いたします。</div>
+    </div>
+
+    <div class="page-body">
+      <div class="two-col">
+        <div>
+          <div class="section-label">01 STRUCTURAL CONCERN</div>
+          <div class="section-title">現状の構造的な懸念</div>
+          <div class="content-block">
+            <div class="block-heading">汎用関数の意図せぬ波及</div>
+            <div class="block-body">
+              本件のように、ある機能向けに加えられた仕様変更が、別機能の呼び出し元に意図せず波及するパターンは他にも存在する可能性がございます。PDF 生成・帳票出力・一括メール送信など、長時間処理が必要な機能は同様のリスクを抱えております。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">同期処理の限界</div>
+            <div class="block-body">
+              現状の同期処理ベースの実装は、データ量の増加に対してスケールせず、いずれかのタイミングで <span class="accent-em">タイムアウト / メモリ不足 / 体感悪化</span> といった形で限界を迎えます。
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">02 PROPOSAL</div>
+          <div class="section-title">中長期的な解決案</div>
+          <div class="content-block">
+            <div class="block-heading">非同期ジョブ基盤の標準化</div>
+            <div class="block-body">
+              本修正で導入するジョブキュー基盤を、すべての一括処理 API の標準パターンとして展開いたします。エクスポートに留まらず、レポート生成・帳票出力・通知配信・データ取り込みなど、長時間処理を要する機能を順次移行することをご提案いたします。
+            </div>
+          </div>
+          <div class="content-block">
+            <div class="block-heading">運用ダッシュボードの追加</div>
+            <div class="block-body">
+              ジョブ実行状況の可視化、SLA モニタリング、失敗率推移を運用チームが俯瞰できるダッシュボードを構築することで、不具合の早期発見・予防保守の強化が可能になります。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="takeaway">
+        <div class="label">SCOPE NOTE</div>
+        <div class="text">本ページの内容は本件修正（[TICKET-ID]）のスコープ外でございます。中長期的な改善のご参考としてご提示しております。優先度と工数を別途お打ち合わせの上、ロードマップへの組み込みをご相談させていただければ幸いです。</div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.12</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     Slide 13: 用語集
+     ============================================================ -->
+<div class="slide">
+  <div class="slide-page compact-light">
+    <div class="page-header">
+      <div class="meta-row">
+        <div class="item-id">NO.11 — 用語集</div>
+        <div class="priority">【 参考 】</div>
+      </div>
+      <div class="action-title">本資料中で使用している技術用語の補足説明でございます</div>
+      <div class="lead-in">本資料が他部門・他チームと共有される場合の参考用資料としてご活用ください。</div>
+    </div>
+
+    <div class="page-body">
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th style="width: 220px;">用語</th>
+            <th>定義</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>同期処理 (Synchronous)</strong></td>
+            <td>リクエストを送ってからレスポンスが返ってくるまで、ユーザーは待ち続ける必要がある処理方式。短時間の処理に適していますが、大量データ処理には不向きです。</td>
+          </tr>
+          <tr>
+            <td><strong>非同期ジョブ (Async Job)</strong></td>
+            <td>リクエストを受け取ったら即座に「受付完了」を返し、実際の処理はバックグラウンドで継続する方式。完了通知やポーリングで結果を受け取ります。長時間処理に適しております。</td>
+          </tr>
+          <tr>
+            <td><strong>カーソルベースのデータ取得 (Cursor-based Iteration)</strong></td>
+            <td>データを一度に全件取得するのではなく、ポインタ（カーソル）を使って少しずつ読み進める方式。メモリ使用量を抑えつつ大量データを処理できます。</td>
+          </tr>
+          <tr>
+            <td><strong>ポーリング (Polling)</strong></td>
+            <td>クライアントから一定間隔でサーバに「処理は終わりましたか？」と問い合わせる手法。ジョブの進捗確認に用いられます。</td>
+          </tr>
+          <tr>
+            <td><strong>署名つき URL (Pre-signed URL)</strong></td>
+            <td>有効期限つきで発行される、ファイルへの一時的なアクセス権を含む URL。期限切れ後はアクセス不可となるため、ダウンロード配信のセキュリティ確保に用いられます。</td>
+          </tr>
+          <tr>
+            <td><strong>オブジェクトストレージ (Object Storage)</strong></td>
+            <td>大容量ファイルの保管に特化したクラウドストレージ。S3 / GCS / Azure Blob などが該当します。ファイルサイズに対するスケーラビリティと低コストが特徴です。</td>
+          </tr>
+          <tr>
+            <td><strong>ストリーミングアップロード (Streaming Upload)</strong></td>
+            <td>ファイル全体を一度にメモリへ読み込まずに、少しずつ分割しながらアップロードする方式。サーバのメモリ消費を一定に保てます。</td>
+          </tr>
+          <tr>
+            <td><strong>ページネーション (Pagination)</strong></td>
+            <td>大量のレコードを一度に返さず、ページ単位で区切って返却する仕組み。一覧表示用に設計されることが多く、全件取得用途には適しません。</td>
+          </tr>
+          <tr>
+            <td><strong>Deprecation</strong></td>
+            <td>古い API・機能を「将来廃止予定」として扱うことの通称。一定期間は動作させ続け、利用者に移行猶予を与える運用方針です。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-footer">
+      <div class="left">[PROJECT NAME] / [TICKET-ID] INVESTIGATION REPORT</div>
+      <div class="right">P.13</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTIONAL: ステークホルダー個別回答ページ
+     ------------------------------------------------------------
+     特定のステークホルダー（クライアント担当者・技術パートナー等）から
+     初回報告書の後に追加質問が来た場合は、ここに追加ページを挿入します。
+
+     使い方:
+     1. 上の Slide 13 (用語集) と同じ <div class="slide"> 構造を複製
+     2. compact-light クラスを slide-page に追加（情報密度を上げる場合）
+     3. item-id を "NO.12 — [ステークホルダー名] ご指摘事項への回答" 等に変更
+     4. action-title・lead-in・two-col の内容を当該質問への回答で埋める
+     5. page-footer のページ番号を P.14, P.15... と続ける
+
+     詳細は references/template_guide.md を参照。
+     ============================================================ -->
+
+</div>
+</body>
+</html>
